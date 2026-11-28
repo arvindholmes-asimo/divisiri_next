@@ -70,7 +70,7 @@ function startBackend() {
     RAZORPAY_KEY_ID: "rzp_test_E2EFAKE",
     RAZORPAY_KEY_SECRET: "fake-for-browser-tests",
     RAZORPAY_WEBHOOK_SECRET: "",
-    NODE_OPTIONS: `--require ${resolve(import.meta.dirname, "fake-razorpay.cjs")}`,
+    NODE_OPTIONS: `--require ${resolve(root, "tests/fakes/fake-razorpay.cjs")}`,
   };
   const medusa = (args, options) =>
     execFileSync("npx", ["medusa", ...args], { cwd: backend, env, ...options });

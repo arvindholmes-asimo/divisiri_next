@@ -53,12 +53,26 @@ backend: it creates the order if a shopper pays and then closes the page.
 |---|---|---|
 | root | `npm run check` | Lint, type check, boundary check and unit tests |
 | root | `npm run test:integration` | Tests against the running backend and local database |
+| root | `npm run test:e2e` | Browser tests of the shop, cart and checkout (see below) |
 | root | `npm run build` | Production build (needs no secrets) |
 | root | `npm run images:import -- <folder>` | Replace product photos (see `docs/product-photos.md`) |
 | root | `npm run catalog:import -- <mockup.html>` | Re-extract the catalogue from the design mockup |
 | root | `npm run secrets:scan` | Scan committable files for secrets (needs Docker) |
 | backend | `npm run seed` | Load the catalogue and prices (development and test only) |
 | backend | `npm test`, `npm run typecheck` | Backend unit tests and type check |
+
+## Browser tests
+Once, after `npm ci` at the root and in `backend/`: `npx playwright install chromium webkit`.
+Then, with Docker running and `backend/.env` in place:
+```bash
+npm run test:e2e
+```
+The tests run in Chrome, Safari's engine and an iPhone-sized Safari. They start their own
+backend and shop on ports 9123 and 3100, which must be free. These use a separate
+`medusa_e2e` database, made-up test prices and a fake Razorpay, so your shop's data is not
+touched and nothing is sent to Razorpay. Test orders build up in `medusa_e2e`. The run
+rebuilds the shop in `.next`. A real Razorpay payment still has to be tried by hand.
+The report is in `node_modules/.cache/shop-e2e/report`. They do not run in CI yet.
 
 The root `db:migrate`, `db:deploy`, `db:generate` and `db:seed` commands belong to the
 earlier Prisma schema, which the storefront no longer uses
