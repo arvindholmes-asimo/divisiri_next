@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "@medusajs/framework/utils";
 import { parseEnv } from "./src/lib/env";
+import { redisModules } from "./src/lib/redis-modules";
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd());
 
@@ -11,6 +12,7 @@ module.exports = defineConfig({
   projectConfig: {
     databaseUrl: env?.DATABASE_URL,
     redisUrl: env?.REDIS_URL,
+    workerMode: env?.WORKER_MODE,
     http: {
       storeCors: env?.STORE_CORS ?? "",
       adminCors: env?.ADMIN_CORS ?? "",
@@ -19,14 +21,19 @@ module.exports = defineConfig({
       cookieSecret: env?.COOKIE_SECRET,
     },
   },
-  modules: env?.razorpay
-    ? [
-        {
-          resolve: "@medusajs/medusa/payment",
-          options: {
-            providers: [{ resolve: "./src/modules/razorpay", id: "razorpay", options: env.razorpay }],
+  // The worker serves no admin pages. `medusa build` has no env, so the admin is still built.
+  admin: { disable: env?.WORKER_MODE === "worker" },
+  modules: [
+    ...redisModules(env?.REDIS_URL),
+    ...(env?.razorpay
+      ? [
+          {
+            resolve: "@medusajs/medusa/payment",
+            options: {
+              providers: [{ resolve: "./src/modules/razorpay", id: "razorpay", options: env.razorpay }],
+            },
           },
-        },
-      ]
-    : [],
+        ]
+      : []),
+  ],
 });

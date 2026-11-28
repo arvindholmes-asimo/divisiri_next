@@ -13,6 +13,8 @@ const securityHeaders = [
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // A self-contained server with only the files it needs, for the Docker image.
+  output: "standalone",
   // Pinned so that lockfiles in parent folders cannot change the project root.
   turbopack: { root: process.cwd() },
   images: { qualities: [75, 90] },

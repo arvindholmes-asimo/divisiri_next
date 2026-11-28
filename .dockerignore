@@ -1,0 +1,25 @@
+# Used by both image builds, which run from the repository root.
+# Secrets must never enter an image.
+**/.env
+**/.env.*
+**/*.pem
+
+**/node_modules
+**/.DS_Store
+**/*.tsbuildinfo
+.git
+.github
+.next
+.impeccable
+.claude
+dist
+docs
+infra
+mpweb_product
+src/generated
+tests
+backend/.medusa
+backend/static
+backend/tests
+# The products overview page is unfinished: undeclared dependency, not type-checked.
+backend/src/admin

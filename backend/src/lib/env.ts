@@ -5,6 +5,7 @@ export type BackendEnv = {
   JWT_SECRET: string;
   COOKIE_SECRET: string;
   REDIS_URL?: string;
+  WORKER_MODE: "shared" | "server" | "worker";
   STORE_CORS: string;
   ADMIN_CORS: string;
   AUTH_CORS: string;
@@ -23,7 +24,16 @@ export function parseEnv(source: Record<string, string | undefined>): BackendEnv
     problems.push("APP_ENV: must be development, test or production");
   }
   const production = APP_ENV === "production";
+  const WORKER_MODE = (source.WORKER_MODE || "shared") as BackendEnv["WORKER_MODE"];
+  if (!["shared", "server", "worker"].includes(WORKER_MODE)) {
+    problems.push("WORKER_MODE: must be shared, server or worker");
+  }
+  // Separate processes can only pass events and jobs to each other through Redis.
+  if (WORKER_MODE !== "shared" && !source.REDIS_URL) {
+    problems.push("REDIS_URL: is required when WORKER_MODE is server or worker");
+  }
   const env: BackendEnv = {
+    WORKER_MODE,
     APP_ENV,
     DATABASE_URL: need("DATABASE_URL"),
     JWT_SECRET: need("JWT_SECRET"),
