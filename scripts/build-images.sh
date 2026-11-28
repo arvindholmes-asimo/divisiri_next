@@ -24,7 +24,8 @@ docker save --platform "$PLATFORM" -o "$OUT/images.tar" \
   "divisiri-shop-web:$TAG" "divisiri-shop-backend:$TAG" $OTHERS
 gzip -f "$OUT/images.tar"
 
-cp infra/deploy/compose.yml infra/deploy/Caddyfile infra/deploy/.env.example docs/deploy.md "$OUT/"
+cp infra/deploy/compose.yml infra/deploy/Caddyfile infra/deploy/.env.example \
+  infra/deploy/backup.sh docs/deploy.md "$OUT/"
 (cd "$OUT" && shasum -a 256 images.tar.gz > images.tar.gz.sha256)
 
 echo
