@@ -22,6 +22,7 @@ export type Cart = {
     quantity: number;
     unit_price: number;
     total: number;
+    created_at?: string;
   }[];
   item_total: number;
   shipping_total: number;

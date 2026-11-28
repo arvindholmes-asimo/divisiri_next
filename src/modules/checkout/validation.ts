@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_QUANTITY } from "./cart-state";
 
 const line = (max: number) => z.string().trim().min(1).max(max);
 
@@ -17,16 +18,50 @@ export const detailsSchema = z.object({
   postal_code: z.string().trim().regex(/^[1-9]\d{5}$/),
 });
 
+export type DetailsField = keyof typeof detailsSchema.shape;
+
+const fieldMessages: Record<DetailsField, string> = {
+  email: "Enter a valid email address.",
+  phone: "Enter a 10-digit mobile number.",
+  first_name: "Enter your first name.",
+  last_name: "Enter your last name.",
+  address_1: "Enter your address.",
+  address_2: "Use 200 characters or fewer.",
+  city: "Enter your city.",
+  province: "Enter your state.",
+  postal_code: "Enter a 6-digit PIN code.",
+};
+
+export type DetailsValues = Record<DetailsField, string>;
+export type DetailsErrors = Partial<Record<DetailsField, string>>;
+
+// Checks the delivery form. After a mistake the typed values come back, so the form
+// can be redrawn without losing them.
+export function checkDetails(raw: Record<string, unknown>) {
+  // Only the form's own fields are kept, as text of a sensible length.
+  const values = Object.fromEntries(
+    Object.keys(fieldMessages).map((name) => [name, typeof raw[name] === "string" ? raw[name].slice(0, 200) : ""]),
+  ) as DetailsValues;
+  const result = detailsSchema.safeParse(values);
+  if (result.success) return { ok: true as const, data: result.data };
+  const errors: DetailsErrors = {};
+  for (const issue of result.error.issues) {
+    const name = issue.path[0] as DetailsField;
+    errors[name] = fieldMessages[name];
+  }
+  return { ok: false as const, values, errors };
+}
+
 export const lineSchema = z.object({
   line_id: z.string().regex(/^cali_[A-Za-z0-9]{10,40}$/),
-  quantity: z.coerce.number().int().min(0).max(10),
+  quantity: z.coerce.number().int().min(0).max(MAX_QUANTITY),
 });
 
-// Error codes travel in the URL. Only these fixed messages are ever shown.
-export const messages: Record<string, string> = {
-  add: "That product couldn't be added. It may not be available for sale.",
-  update: "Your cart couldn't be updated. Please try again.",
-  details: "Check your details: a valid email, 10-digit mobile number and 6-digit PIN code are needed.",
+// The only messages the delivery form shows. Cart messages are in cart-state.ts.
+export const messages = {
+  details: "Check the highlighted details.",
   delivery: "Delivery isn't available for this order yet.",
   server: "Something went wrong. Please try again.",
-};
+} as const;
+
+export type DetailsState = { message: string; errors: DetailsErrors; values: DetailsValues } | null;

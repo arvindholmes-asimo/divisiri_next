@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { primaryButton } from "@/components/checkout/styles";
+import { AddToCart } from "@/components/cart/add-to-cart";
 import { Price } from "@/components/store/product-card";
 import { formatPaise } from "@/lib/money";
 import { getProduct } from "@/modules/catalog/queries";
-import { addToCart } from "@/modules/checkout/actions";
 import catalog from "../../../../../catalog/catalog.json";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -71,15 +70,17 @@ export default async function ProductPage({ params }: Props) {
           {product.pricePaise !== null && product.mrpPaise !== null && (
             <p className="text-sm text-slate-500">MRP {formatPaise(product.mrpPaise)} (inclusive of all taxes)</p>
           )}
-          {product.pricePaise === null || !product.variantId ? (
-            <p className="mt-2 rounded-xl bg-slate-100 p-4 text-sm">Online ordering is not open yet.</p>
-          ) : (
-            <form action={addToCart} className="mt-4">
-              <input type="hidden" name="slug" value={product.slug} />
-              <button type="submit" className={primaryButton}>
-                Add to cart
-              </button>
-            </form>
+          <div className="mt-4">
+            <AddToCart
+              slug={product.slug}
+              name={product.name}
+              pricePaise={product.pricePaise}
+              variantId={product.variantId}
+              className="w-full sm:w-56"
+            />
+          </div>
+          {(product.pricePaise === null || !product.variantId) && (
+            <p className="mt-3 rounded-xl bg-slate-100 p-4 text-sm">Online ordering is not open yet.</p>
           )}
           {(medical || prescription) && (
             <p className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold">

@@ -1,18 +1,20 @@
 import { formatPaise } from "@/lib/money";
-import type { Cart } from "@/modules/checkout/cart";
+import type { CartView } from "@/modules/checkout/cart-state";
 
 export const rupees = (amount: number) => formatPaise(Math.round(amount * 100));
 
-export function Totals({ cart }: { cart: Cart }) {
+type TotalsCart = Pick<CartView, "itemTotal" | "shippingTotal" | "total" | "hasShipping">;
+
+export function Totals({ cart }: { cart: TotalsCart }) {
   return (
     <dl className="space-y-1 text-sm">
       <div className="flex justify-between">
         <dt>Items</dt>
-        <dd>{rupees(cart.item_total)}</dd>
+        <dd>{rupees(cart.itemTotal)}</dd>
       </div>
       <div className="flex justify-between">
         <dt>Delivery</dt>
-        <dd>{cart.shipping_methods?.length ? rupees(cart.shipping_total) : "Added at checkout"}</dd>
+        <dd>{cart.hasShipping ? rupees(cart.shippingTotal) : "Added at checkout"}</dd>
       </div>
       <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold">
         <dt>Total (inclusive of taxes)</dt>

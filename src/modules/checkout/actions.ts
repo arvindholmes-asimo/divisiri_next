@@ -10,7 +10,8 @@ import { getRegionId } from "@/modules/catalog/region";
 import {
   PAYMENT_PROVIDER, createCart, getCart, listShippingOptions, rememberOrder, type Cart,
 } from "./cart";
-import { detailsSchema, lineSchema } from "./validation";
+import { MAX_QUANTITY, quantityOf, toCartView, type CartResult } from "./cart-state";
+import { checkDetails, lineSchema, messages, type DetailsState, type DetailsValues } from "./validation";
 
 async function attempt(task: () => Promise<unknown>) {
   try {
@@ -22,39 +23,56 @@ async function attempt(task: () => Promise<unknown>) {
   }
 }
 
-export async function addToCart(formData: FormData) {
+// Sends every page, the header included, a fresh copy of the cart.
+const refreshCart = () => revalidatePath("/", "layout");
+
+export async function addToCart(slug: string): Promise<CartResult> {
+  let full = false;
   // The variant is looked up here, so hidden or unpriced products cannot be added.
   const ok = await attempt(async () => {
-    const product = await getProduct(String(formData.get("slug")));
+    const product = await getProduct(String(slug));
     if (!product?.variantId || product.pricePaise === null) throw new Error("product is not for sale");
-    const cartId = (await getCart())?.id ?? (await createCart(await getRegionId()));
+    const cart = await getCart();
+    if (cart && quantityOf(toCartView(cart), product.slug) >= MAX_QUANTITY) {
+      full = true;
+      return;
+    }
+    const cartId = cart?.id ?? (await createCart(await getRegionId()));
     await medusa(`/store/carts/${cartId}/line-items`, {
       method: "POST",
       body: { variant_id: product.variantId, quantity: 1 },
     });
   });
-  redirect(ok ? "/cart" : "/cart?error=add");
+  // Also after a failure, so a stale screen corrects itself.
+  refreshCart();
+  if (full) return { ok: false, problem: "limit" };
+  return ok ? { ok: true } : { ok: false, problem: "add" };
 }
 
-export async function updateLine(formData: FormData) {
-  const input = lineSchema.safeParse(Object.fromEntries(formData));
-  const cart = await getCart();
+// A quantity of 0 removes the line.
+export async function updateLine(lineId: string, quantity: number): Promise<CartResult> {
+  const input = lineSchema.safeParse({ line_id: lineId, quantity });
   const ok =
     input.success &&
-    !!cart &&
-    (await attempt(() => {
+    (await attempt(async () => {
+      const cart = await getCart();
+      if (!cart) throw new Error("there is no cart to change");
       const path = `/store/carts/${cart.id}/line-items/${input.data.line_id}`;
-      return input.data.quantity === 0
+      await (input.data.quantity === 0
         ? medusa(path, { method: "DELETE" })
-        : medusa(path, { method: "POST", body: { quantity: input.data.quantity } });
+        : medusa(path, { method: "POST", body: { quantity: input.data.quantity } }));
     }));
-  revalidatePath("/cart");
-  redirect(ok ? "/cart" : "/cart?error=update");
+  refreshCart();
+  return ok ? { ok: true } : { ok: false, problem: "update" };
 }
 
-export async function saveDetails(formData: FormData) {
-  const input = detailsSchema.safeParse(Object.fromEntries(formData));
-  if (!input.success) redirect("/checkout?error=details");
+// After a problem the form gets back what was typed. Success moves on to payment.
+export async function saveDetails(_previous: DetailsState, formData: FormData): Promise<DetailsState> {
+  const raw = Object.fromEntries(formData);
+  const input = checkDetails(raw);
+  if (!input.ok) return { message: messages.details, errors: input.errors, values: input.values };
+  const typed = raw as DetailsValues;
+  const problem = (message: string) => ({ message, errors: {}, values: typed });
   const cart = await getCart();
   if (!cart || cart.items.length === 0) redirect("/cart");
 
@@ -73,8 +91,10 @@ export async function saveDetails(formData: FormData) {
     }
     await medusa(`/store/carts/${cart.id}/shipping-methods`, { method: "POST", body: { option_id: option.id } });
   });
-  if (!ok) redirect("/checkout?error=server");
-  if (!deliverable) redirect("/checkout?error=delivery");
+  // The delivery charge changes the total shown in the header.
+  refreshCart();
+  if (!ok) return problem(messages.server);
+  if (!deliverable) return problem(messages.delivery);
   redirect("/checkout?step=pay");
 }
 
@@ -143,5 +163,6 @@ export async function placeOrder(): Promise<{ ok: false }> {
   });
   if (!orderId) return { ok: false };
   await rememberOrder(orderId);
+  refreshCart();
   redirect("/order/placed");
 }
