@@ -12,7 +12,7 @@ export default async function NotFound() {
       </p>
       <Link
         href="/shop"
-        className="mt-6 inline-block rounded-xl bg-slate-950 px-6 py-3 font-semibold text-white hover:bg-slate-800"
+        className="mt-6 inline-block rounded-xl bg-slate-950 px-6 py-3 font-semibold text-white hover:bg-slate-800 active:bg-slate-700"
       >
         Shop all products
       </Link>

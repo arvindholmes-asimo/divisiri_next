@@ -5,7 +5,7 @@ import { listConcerns, listProducts } from "@/modules/catalog/queries";
 
 export const metadata: Metadata = { title: "Shop all | DiviSiri Shop" };
 
-const chip = "rounded-full border px-4 py-2 text-sm font-semibold";
+const chip = "shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold";
 
 export default async function ShopPage({
   searchParams,
@@ -30,7 +30,11 @@ export default async function ShopPage({
       <p className="mt-2 text-slate-600">
         {products.length} {products.length === 1 ? "product" : "products"}
       </p>
-      <nav aria-label="Filter by concern" className="my-6 flex flex-wrap gap-2">
+      {/* Phones get one scrolling row, so products start higher up. */}
+      <nav
+        aria-label="Filter by concern"
+        className="-mx-4 my-5 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+      >
         {[{ slug: undefined, name: "All" }, ...concerns].map((item) => {
           const active = item.slug === selected?.slug;
           return (
@@ -38,7 +42,8 @@ export default async function ShopPage({
               key={item.slug ?? "all"}
               href={item.slug ? `/shop?concern=${item.slug}` : "/shop"}
               aria-current={active ? "page" : undefined}
-              className={`${chip} ${active ? "border-brand bg-brand text-white" : "border-slate-200 hover:border-slate-400"}`}
+              // In the phone row the chosen filter moves to the front, so it's never off screen.
+              className={`${chip} ${active ? "border-brand bg-brand text-white max-sm:-order-1" : "border-slate-200 hover:border-slate-400 active:bg-slate-100"}`}
             >
               {item.name}
             </Link>

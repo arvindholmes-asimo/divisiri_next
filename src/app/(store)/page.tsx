@@ -25,14 +25,14 @@ export default async function HomePage() {
             <h1 className="font-display text-5xl leading-tight font-bold sm:text-6xl">
               Holistic Care.
               <br />
-              <span className="text-brand">Healthier</span> <span className="text-accent">Life.</span>
+              <span className="text-brand">Healthier</span> <span className="text-accent-text">Life.</span>
             </h1>
             <p className="mt-5 max-w-md text-lg text-slate-600">
               Nutrition from everyday wellness to clinical recovery.
             </p>
             <Link
               href="/shop"
-              className="mt-8 inline-block rounded-xl bg-slate-950 px-6 py-3 font-semibold text-white hover:bg-slate-800"
+              className="mt-8 inline-block rounded-xl bg-slate-950 px-6 py-3 font-semibold text-white hover:bg-slate-800 active:bg-slate-700"
             >
               Shop all products
             </Link>
@@ -59,7 +59,8 @@ export default async function HomePage() {
 
       <section id="concerns" className="mx-auto max-w-6xl px-4 pt-14">
         <h2 className="font-display text-3xl font-bold">Shop by concern</h2>
-        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {/* On phones an odd last card takes the full row. */}
+        <ul className="mt-6 grid grid-cols-2 gap-3 max-sm:[&>li:last-child:nth-child(odd)]:col-span-2 sm:grid-cols-3 lg:grid-cols-4">
           {concerns.map((concern) => (
             <li key={concern.slug}>
               <Link

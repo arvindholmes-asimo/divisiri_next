@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { placeOrder, startPayment } from "@/modules/checkout/actions";
-import { primaryButton } from "./styles";
+import { primaryButton, textButton } from "./styles";
 
 declare global {
   interface Window {
@@ -66,7 +66,7 @@ export function PayButton() {
         <button type="button" onClick={pay} disabled={busy} className={primaryButton}>
           {busy ? "Please wait…" : "Pay online"}
         </button>
-        <button type="button" onClick={confirm} disabled={busy} className="px-3 text-sm font-semibold underline">
+        <button type="button" onClick={confirm} disabled={busy} className={`${textButton} px-3 font-semibold`}>
           I&apos;ve already paid
         </button>
       </div>

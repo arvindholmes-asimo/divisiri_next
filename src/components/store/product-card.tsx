@@ -32,13 +32,12 @@ export function ProductCard({ product }: { product: CardProduct }) {
           sizes="(min-width: 1024px) 25vw, 50vw"
           className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
         />
-        <span className="absolute top-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold">
-          {product.format}
-        </span>
       </div>
       <div className="space-y-1 p-4">
         <h3 className="font-display font-semibold">{product.name}</h3>
         <p className="text-sm text-slate-600">{product.tagline}</p>
+        {/* Below the photo, where it can't cover the pack. */}
+        <p className="text-xs font-semibold text-slate-600">{product.format}</p>
         <p className="pt-2">
           <Price paise={product.pricePaise} />
         </p>

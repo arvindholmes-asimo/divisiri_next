@@ -27,7 +27,11 @@ export default function StoreLayout({ children }: Readonly<{ children: React.Rea
           <Link href="/">
             <Image src="/logo.png" alt="DiviSiri home" width={180} height={53} preload />
           </Link>
-          <nav aria-label="Main" className="flex flex-wrap gap-x-6 text-sm font-semibold">
+          {/* One row on most phones; two even columns on the narrowest, so no link sits alone. */}
+          <nav
+            aria-label="Main"
+            className="grid grid-cols-2 gap-x-3 text-[13px] font-semibold min-[360px]:flex min-[360px]:flex-wrap sm:gap-x-6 sm:text-sm"
+          >
             {links.map((link) => (
               <Link key={link.href} href={link.href} className="hover:text-brand py-2">
                 {link.label}
