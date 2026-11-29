@@ -40,7 +40,16 @@ export default async function StoreLayout({ children }: Readonly<{ children: Rea
         <header className="border-b border-slate-200">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:gap-x-8">
             <Link href="/">
-              <Image src="/logo.png" alt="DiviSiri home" width={180} height={53} preload />
+              {/* Grows with the screen. Not under 150px, where the tagline gets hard to read.
+                  width and height are the largest size shown, so it stays sharp there. */}
+              <Image
+                src="/logo.png"
+                alt="DiviSiri home"
+                width={216}
+                height={64}
+                preload
+                className="h-auto w-[clamp(150px,42vw,180px)] xl:w-[216px]"
+              />
             </Link>
             {/* Until there is room for one line, the menu takes its own row under the logo and the cart. */}
             <nav
