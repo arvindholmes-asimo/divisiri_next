@@ -5,7 +5,8 @@ import { listConcerns, listProducts } from "@/modules/catalog/queries";
 
 export const metadata: Metadata = { title: "Shop all | DiviSiri Shop" };
 
-const chip = "shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold";
+const chip =
+  "shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition-colors duration-(--dur-short) ease-out";
 
 export default async function ShopPage({
   searchParams,
@@ -21,13 +22,13 @@ export default async function ShopPage({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="font-display text-3xl font-bold">{selected?.name ?? "Shop all"}</h1>
+      <h1 className="text-3xl">{selected?.name ?? "Shop all"}</h1>
       {unknownFilter && (
-        <p role="status" className="mt-4 rounded-xl bg-slate-100 p-4 text-sm">
+        <p role="status" className="mt-4 rounded-control bg-paper-2 p-4 text-sm">
           That filter isn&apos;t available. Showing all products.
         </p>
       )}
-      <p className="mt-2 text-slate-600">
+      <p className="mt-2 text-ink-2">
         {products.length} {products.length === 1 ? "product" : "products"}
       </p>
       {/* Phones get one scrolling row, so products start higher up. */}
@@ -43,7 +44,7 @@ export default async function ShopPage({
               href={item.slug ? `/shop?concern=${item.slug}` : "/shop"}
               aria-current={active ? "page" : undefined}
               // In the phone row the chosen filter moves to the front, so it's never off screen.
-              className={`${chip} ${active ? "border-brand bg-brand text-white max-sm:-order-1" : "border-slate-200 hover:border-slate-400 active:bg-slate-100"}`}
+              className={`${chip} ${active ? "border-accent bg-accent text-accent-ink max-sm:-order-1" : "border-rule hover:border-muted active:bg-paper-2"}`}
             >
               {item.name}
             </Link>

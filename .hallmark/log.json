@@ -1,0 +1,19 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "restyle",
+  "scope": "site",
+  "theme": "brand",
+  "shape": "kept",
+  "axes": "light/grotesk-sans/chromatic-blue",
+  "hero": "kept",
+  "nav": "kept",
+  "footer": "kept",
+  "imagery": "the user's product photos",
+  "signature": "kept",
+  "waived": [],
+  "prompt": "restyle the DiviSiri storefront, keep the layout and the brand",
+  "entry": "restyle",
+  "date": "2026-12-03"
+ }
+]

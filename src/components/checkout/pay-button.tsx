@@ -70,7 +70,7 @@ export function PayButton() {
           I&apos;ve already paid
         </button>
       </div>
-      <p role="status" className="text-sm text-amber-900">
+      <p role="status" className="text-sm text-notice-ink">
         {message}
       </p>
     </div>

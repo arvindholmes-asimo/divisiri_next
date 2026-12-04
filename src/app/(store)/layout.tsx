@@ -33,11 +33,11 @@ export default async function StoreLayout({ children }: Readonly<{ children: Rea
     <CartProvider cart={cart}>
       <div className="flex min-h-screen flex-col">
         {getEnv().APP_ENV !== "production" && (
-          <p className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900">
+          <p className="bg-notice px-4 py-2 text-center text-sm text-notice-ink">
             Preview with draft products. Claims, labels and prices are not yet approved.
           </p>
         )}
-        <header className="border-b border-slate-200">
+        <header className="border-b border-rule">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:gap-x-8">
             <Link href="/">
               {/* Grows with the screen. Not under 150px, where the tagline gets hard to read.
@@ -57,7 +57,7 @@ export default async function StoreLayout({ children }: Readonly<{ children: Rea
               className="order-last flex w-full flex-wrap gap-x-3 text-[13px] font-semibold sm:gap-x-6 sm:text-sm md:order-none md:w-auto"
             >
               {links.map((link) => (
-                <Link key={link.href} href={link.href} className="hover:text-brand py-2">
+                <Link key={link.href} href={link.href} className="py-2 transition-colors duration-(--dur-short) ease-out hover:text-accent">
                   {link.label}
                 </Link>
               ))}
@@ -66,11 +66,15 @@ export default async function StoreLayout({ children }: Readonly<{ children: Rea
           </div>
         </header>
         <div className="flex-1">{children}</div>
-        <footer className="mt-16 bg-slate-950 text-slate-300">
-          <div className="mx-auto max-w-6xl space-y-2 px-4 py-10 text-sm">
-            <p className="font-semibold text-white">{name}</p>
-            <p>Manufactured by {manufacturer}</p>
-            <p className="max-w-3xl">{disclaimer}</p>
+        {/* Light, so the logo shows in its own colours. */}
+        <footer className="mt-16 border-t border-rule bg-paper-2 text-ink-2">
+          <div className="mx-auto max-w-6xl space-y-5 px-4 py-10 text-sm">
+            <Image src="/logo.png" alt="DiviSiri" width={180} height={54} className="h-auto w-[150px]" />
+            <div className="space-y-2">
+              <p className="font-semibold text-ink">{name}</p>
+              <p>Manufactured by {manufacturer}</p>
+              <p className="max-w-3xl">{disclaimer}</p>
+            </div>
           </div>
         </footer>
       </div>

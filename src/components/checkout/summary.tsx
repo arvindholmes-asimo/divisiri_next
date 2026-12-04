@@ -10,15 +10,15 @@ export function Totals({ cart }: { cart: TotalsCart }) {
     <dl className="space-y-1 text-sm">
       <div className="flex justify-between">
         <dt>Items</dt>
-        <dd>{rupees(cart.itemTotal)}</dd>
+        <dd className="tabular-nums">{rupees(cart.itemTotal)}</dd>
       </div>
       <div className="flex justify-between">
         <dt>Delivery</dt>
-        <dd>{cart.hasShipping ? rupees(cart.shippingTotal) : "Added at checkout"}</dd>
+        <dd className="tabular-nums">{cart.hasShipping ? rupees(cart.shippingTotal) : "Added at checkout"}</dd>
       </div>
-      <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold">
+      <div className="flex justify-between border-t border-rule pt-2 text-base font-semibold">
         <dt>Total (inclusive of taxes)</dt>
-        <dd>{rupees(cart.total)}</dd>
+        <dd className="tabular-nums">{rupees(cart.total)}</dd>
       </div>
     </dl>
   );

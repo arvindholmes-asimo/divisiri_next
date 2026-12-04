@@ -23,23 +23,25 @@ export default async function CheckoutPage({ searchParams }: Props) {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-display text-3xl font-bold">Checkout</h1>
-      <p className="mt-2 text-sm text-slate-600">Guest checkout. Payment is online only; delivery within India.</p>
+      <h1 className="text-3xl">Checkout</h1>
+      <p className="mt-2 text-sm text-ink-2">Guest checkout. Payment is online only; delivery within India.</p>
       <div className="mt-6">
         <Totals cart={toCartView(cart)} />
       </div>
       {!open ? (
-        <p className="mt-6 rounded-xl bg-slate-100 p-4 text-sm">Online ordering is not open yet.</p>
+        <p className="mt-6 rounded-control bg-paper-2 p-4 text-sm">Online ordering is not open yet.</p>
       ) : paying ? (
         <section className="mt-8 space-y-4">
-          <h2 className="font-display text-xl font-bold">Deliver to</h2>
-          <p className="text-sm text-slate-700">
+          <h2 className="text-title">Deliver to</h2>
+          <p className="text-sm text-ink-2">
             {saved.first_name} {saved.last_name}, {saved.address_1}
             {saved.address_2 ? `, ${saved.address_2}` : ""}, {saved.city}, {saved.province} {saved.postal_code}
             <br />
-            {saved.email} · {saved.phone}
+            {saved.email}
+            <br />
+            {saved.phone}
           </p>
-          <Link href="/checkout" className="text-brand block w-fit text-sm font-semibold">
+          <Link href="/checkout" className="block w-fit text-sm font-semibold text-accent underline-offset-4 hover:underline">
             Change details
           </Link>
           <PayButton />

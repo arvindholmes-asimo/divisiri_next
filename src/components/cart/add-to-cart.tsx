@@ -76,18 +76,18 @@ export function AddToCart({ slug, name, pricePaise, variantId, compact = false, 
       )}
       {/* The space is held even when empty, so nothing moves when the control changes.
           Narrow cards need two lines for it. */}
-      <p className="min-h-10 text-sm text-slate-700 sm:min-h-5">
+      <p className="min-h-10 text-sm text-ink-2 sm:min-h-5">
         {line && (
           <>
             {line.quantity >= MAX_QUANTITY ? `Limit of ${MAX_QUANTITY}.` : "In your cart."}{" "}
-            <Link href="/cart" className="text-brand font-semibold">
+            <Link href="/cart" className="font-semibold text-accent underline-offset-4 hover:underline">
               View cart
             </Link>
           </>
         )}
       </p>
       {problem && (
-        <p role="alert" className="text-sm font-semibold text-amber-900">
+        <p role="alert" className="text-sm font-semibold text-notice-ink">
           {problem}
         </p>
       )}

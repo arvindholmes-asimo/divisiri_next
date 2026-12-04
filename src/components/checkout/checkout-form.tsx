@@ -38,7 +38,7 @@ export function CheckoutForm({ saved }: { saved: Record<string, string | null | 
   return (
     <form ref={form} action={submit} className="mt-8 grid gap-4 sm:grid-cols-2">
       {state && (
-        <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm sm:col-span-2">
+        <p role="alert" className="rounded-control border border-notice-edge bg-notice p-4 text-sm text-notice-ink sm:col-span-2">
           {state.message}
         </p>
       )}
@@ -58,11 +58,11 @@ export function CheckoutForm({ saved }: { saved: Record<string, string | null | 
                 defaultValue={state?.values[name] ?? saved[name] ?? ""}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? `${name}-error` : undefined}
-                className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-normal aria-invalid:border-red-700"
+                className="mt-1 block min-h-12 w-full rounded-control border border-muted bg-paper px-3 py-2 font-normal aria-invalid:border-error"
               />
             </label>
             {error && (
-              <p id={`${name}-error`} className="mt-1 text-sm text-red-700">
+              <p id={`${name}-error`} className="mt-1 text-sm text-error">
                 {error}
               </p>
             )}

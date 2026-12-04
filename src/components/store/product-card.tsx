@@ -14,34 +14,34 @@ type CardProduct = {
 
 export function Price({ paise }: { paise: number | null }) {
   return paise === null ? (
-    <span className="text-sm text-slate-500">Price to be announced</span>
+    <span className="text-sm text-muted">Price to be announced</span>
   ) : (
-    <span className="font-bold">{formatPaise(paise)}</span>
+    <span className="font-semibold tabular-nums">{formatPaise(paise)}</span>
   );
 }
 
 export function ProductCard({ product }: { product: CardProduct }) {
   return (
     // The button sits beside the link, not inside it: a link can't hold another control.
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-lg">
+    <div className="flex h-full flex-col overflow-hidden rounded-card border border-rule transition-colors duration-(--dur-short) ease-out hover:border-muted">
       <Link
         href={`/products/${product.slug}`}
-        className="group focus-visible:outline-brand block flex-1 rounded-t-2xl focus-visible:outline-2 focus-visible:-outline-offset-2"
+        className="block flex-1 rounded-t-card focus-visible:-outline-offset-2"
       >
-        <div className="relative aspect-square bg-slate-100">
+        <div className="relative aspect-square bg-paper-3">
           <Image
             src={`/products/${product.slug}.webp`}
             alt={`${product.name} pack`}
             fill
             sizes="(min-width: 1024px) 25vw, 50vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+            className="object-cover"
           />
         </div>
         <div className="space-y-1 p-4 pb-3">
-          <h3 className="font-display font-semibold">{product.name}</h3>
-          <p className="text-sm text-slate-600">{product.tagline}</p>
+          <h3>{product.name}</h3>
+          <p className="text-sm text-ink-2">{product.tagline}</p>
           {/* Below the photo, where it can't cover the pack. */}
-          <p className="text-xs font-semibold text-slate-600">{product.format}</p>
+          <p className="text-xs font-semibold text-ink-2">{product.format}</p>
           <p className="pt-2">
             <Price paise={product.pricePaise} />
           </p>

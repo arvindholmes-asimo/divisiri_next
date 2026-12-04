@@ -11,24 +11,24 @@ export default async function OrderPlacedPage() {
     <main className="mx-auto max-w-3xl px-4 py-10">
       {order ? (
         <>
-          <h1 className="font-display text-3xl font-bold">Order #{order.display_id} placed</h1>
-          <p className="mt-2 text-slate-600">Keep this number. Order details are linked to {order.email}.</p>
-          <ul className="mt-6 divide-y divide-slate-200">
+          <h1 className="text-3xl">Order #{order.display_id} placed</h1>
+          <p className="mt-2 text-ink-2">Keep this number. Order details are linked to {order.email}.</p>
+          <ul className="mt-6 divide-y divide-rule">
             {order.items.map((item) => (
               <li key={item.id} className="flex justify-between gap-4 py-3">
                 <span>
                   {item.product_title} × {item.quantity}
                 </span>
-                <span>{rupees(item.total)}</span>
+                <span className="tabular-nums">{rupees(item.total)}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-right font-bold">Total {rupees(order.total)}</p>
+          <p className="mt-4 text-right font-semibold tabular-nums">Total {rupees(order.total)}</p>
         </>
       ) : (
-        <h1 className="font-display text-3xl font-bold">No recent order</h1>
+        <h1 className="text-3xl">No recent order</h1>
       )}
-      <Link href="/shop" className="text-brand mt-6 inline-block font-semibold">
+      <Link href="/shop" className="mt-6 inline-block font-semibold text-accent underline-offset-4 hover:underline">
         Continue shopping
       </Link>
     </main>

@@ -4,7 +4,7 @@ import { MAX_QUANTITY } from "@/modules/checkout/cart-state";
 
 // Greyed with aria-disabled while waiting, not disabled, so keyboard focus isn't lost.
 const step =
-  "size-11 shrink-0 rounded-lg border border-slate-300 bg-white text-lg font-semibold hover:border-slate-500 active:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-wait aria-disabled:opacity-60";
+  "size-11 shrink-0 rounded-control border border-muted text-lg font-semibold transition-colors duration-(--dur-short) ease-out hover:bg-paper-2 active:bg-paper-3 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-wait aria-disabled:opacity-60";
 
 type Props = {
   name: string;

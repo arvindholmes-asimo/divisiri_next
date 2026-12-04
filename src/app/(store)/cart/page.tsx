@@ -25,7 +25,7 @@ export default async function CartPage() {
       suggestions={
         suggestions.length > 0 && (
           <section aria-labelledby="cart-suggestions" className="mt-10">
-            <h2 id="cart-suggestions" className="font-display mb-4 text-xl font-bold">
+            <h2 id="cart-suggestions" className="mb-4 text-title">
               From the shop
             </h2>
             <ProductGrid products={suggestions} />
