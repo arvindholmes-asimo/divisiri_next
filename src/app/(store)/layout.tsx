@@ -3,6 +3,7 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { CartLink } from "@/components/cart/cart-link";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { business } from "@/lib/business";
 import { getEnv } from "@/lib/env";
 import { getCart } from "@/modules/checkout/cart";
 import { toCartView } from "@/modules/checkout/cart-state";
@@ -15,6 +16,15 @@ const links = [
   { href: "/shop", label: "Shop all" },
   { href: "/#concerns", label: "Shop by concern" },
   { href: "/shop?concern=medical-nutrition", label: "Medical Nutrition" },
+];
+
+const legalLinks = [
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/shipping", label: "Shipping" },
+  { href: "/refunds", label: "Refunds and Returns" },
+  { href: "/disclaimer", label: "Health Disclaimer" },
+  { href: "/contact", label: "Contact" },
 ];
 
 // A cart that can't be read must not take down every page. The cart page still reports it.
@@ -74,7 +84,17 @@ export default async function StoreLayout({ children }: Readonly<{ children: Rea
               <p className="font-semibold text-ink">{name}</p>
               <p>Manufactured by {manufacturer}</p>
               <p className="max-w-3xl">{disclaimer}</p>
+              <p>
+                FSSAI Licence No. {business.fssaiNumber} · GSTIN {business.gstin}
+              </p>
             </div>
+            <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2 font-semibold">
+              {legalLinks.map((link) => (
+                <Link key={link.href} href={link.href} className="transition-colors duration-(--dur-short) ease-out hover:text-accent">
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
           </div>
         </footer>
       </div>

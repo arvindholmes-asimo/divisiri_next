@@ -19,7 +19,7 @@
     },
     {
       "slug": "gut-health",
-      "name": "Gut & Digestion",
+      "name": "Detox & Gut Health",
       "position": 1,
       "products": [
         "herbagut",
@@ -30,7 +30,7 @@
     },
     {
       "slug": "stress-sleep",
-      "name": "Stress, Mood & Sleep",
+      "name": "Stress, Anxiety & Sleep",
       "position": 2,
       "products": [
         "sadnil",
@@ -40,7 +40,7 @@
     },
     {
       "slug": "immunity",
-      "name": "Immunity",
+      "name": "VMS & Immunity",
       "position": 3,
       "products": [
         "primmune-pro",
@@ -50,7 +50,7 @@
     },
     {
       "slug": "energy-stamina",
-      "name": "Energy & Stamina",
+      "name": "Energy & Vitality",
       "position": 4,
       "products": [
         "power-fresh-plus",
@@ -89,7 +89,7 @@
     },
     {
       "slug": "weight-detox",
-      "name": "Weight Management & Detox",
+      "name": "Fat Burner",
       "position": 8,
       "products": [
         "shredd-360",

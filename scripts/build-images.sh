@@ -4,6 +4,12 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+# The legal pages print these. Do not package a shop that still shows "[to be filled]".
+if grep -q '\[to be filled\]' src/lib/business.ts && [ "${ALLOW_LEGAL_PLACEHOLDERS:-}" != 1 ]; then
+  echo "src/lib/business.ts still has [to be filled] details. Fill them in, or set ALLOW_LEGAL_PLACEHOLDERS=1 for a private test build." >&2
+  exit 1
+fi
+
 PLATFORM=linux/amd64
 TAG="$(date +%Y%m%d)-$(git rev-parse --short HEAD)"
 # Marks images that contain work not yet committed.
