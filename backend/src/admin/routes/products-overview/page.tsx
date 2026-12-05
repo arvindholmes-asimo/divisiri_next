@@ -9,6 +9,8 @@ import { filterRows, toRow, type AdminProduct, type Filter, type Row } from "../
 // A view only. Nothing on this page changes a product, a price or an approval.
 
 const PAGE = 100;
+// Set VITE_STOREFRONT_URL where the admin is built, so product photos can load from the storefront.
+const storefront: string = import.meta.env.VITE_STOREFRONT_URL ?? "";
 
 async function fetchRows() {
   const products: AdminProduct[] = [];
@@ -17,7 +19,7 @@ async function fetchRows() {
     const query = new URLSearchParams({
       limit: String(PAGE),
       offset: String(products.length),
-      fields: "id,title,handle,status,metadata,*variants.prices",
+      fields: "id,title,handle,status,thumbnail,metadata,*variants.prices",
     });
     const response = await fetch(`/admin/products?${query}`, { credentials: "include" });
     if (!response.ok) throw new Error(`The product list returned ${response.status}.`);
@@ -26,7 +28,7 @@ async function fetchRows() {
     products.push(...page.products);
     count = page.count;
   }
-  return products.map(toRow);
+  return products.map((product) => toRow(product, storefront));
 }
 
 const filters: { value: Filter; label: string }[] = [
@@ -39,6 +41,21 @@ const filters: { value: Filter; label: string }[] = [
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
 const money = (value: number | null) =>
   value === null ? <span className="text-ui-fg-muted">Not set</span> : rupees.format(value);
+
+function Photo({ row, size }: { row: Row; size: "small" | "large" }) {
+  const box = size === "small" ? "h-10 w-10" : "h-48 w-48";
+  if (!row.image) {
+    return <div className={`${box} bg-ui-bg-subtle rounded-md`} aria-label="No image" role="img" />;
+  }
+  return (
+    <img
+      src={row.image}
+      alt={`${row.name} pack`}
+      loading="lazy"
+      className={`${box} bg-ui-bg-subtle rounded-md object-contain`}
+    />
+  );
+}
 
 function Review({ row }: { row: Row }) {
   if (row.review === "open") return <Badge color="orange">Review open</Badge>;
@@ -75,6 +92,7 @@ function Particulars({ row, onClose }: { row: Row; onClose: () => void }) {
           <Drawer.Description>{row.tagline}</Drawer.Description>
         </Drawer.Header>
         <Drawer.Body className="overflow-y-auto">
+          <div className="mb-6"><Photo row={row} size="large" /></div>
           <Part title="Precautions"><Words value={row.precautions} /></Part>
           <Part title="How to use"><Words value={row.dosage} /></Part>
           <Part title="Product">
@@ -158,7 +176,7 @@ export default function ProductOverviewPage() {
           <Table>
             <Table.Header>
               <Table.Row>
-                {["Product", "Category", "MRP", "Selling price", "Precautions", "Review", "Status"].map((heading) => (
+                {["Image", "Product", "Category", "MRP", "Selling price", "Precautions", "Review", "Status"].map((heading) => (
                   <Table.HeaderCell key={heading}>{heading}</Table.HeaderCell>
                 ))}
               </Table.Row>
@@ -166,6 +184,7 @@ export default function ProductOverviewPage() {
             <Table.Body>
               {shown.map((row) => (
                 <Table.Row key={row.id}>
+                  <Table.Cell><Photo row={row} size="small" /></Table.Cell>
                   <Table.Cell>
                     <button
                       type="button"

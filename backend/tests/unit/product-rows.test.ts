@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterRows, toRow } from "../../src/admin/lib/product-rows";
+import { filterRows, imageUrl, toRow } from "../../src/admin/lib/product-rows";
 
 const product = (metadata: Record<string, unknown> | null, amounts: [string, number][] = []) => ({
   id: "prod_1",
@@ -31,6 +31,16 @@ describe("toRow", () => {
   it("ignores values of the wrong type instead of showing them", () => {
     const row = toRow(product({ mrpInr: "750", benefits: "One", composition: [{ name: 1 }], review_open: "no" }));
     expect(row).toMatchObject({ mrpInr: null, benefits: [], composition: [], review: "unknown" });
+  });
+});
+
+describe("imageUrl", () => {
+  it("puts the storefront address in front of a stored path", () => {
+    expect(imageUrl("/products/a.webp", "https://shop.example/")).toBe("https://shop.example/products/a.webp");
+  });
+  it("keeps a full address and shows nothing when there is no thumbnail", () => {
+    expect(imageUrl("https://cdn.example/a.webp", "https://shop.example")).toBe("https://cdn.example/a.webp");
+    expect(imageUrl(null)).toBe("");
   });
 });
 

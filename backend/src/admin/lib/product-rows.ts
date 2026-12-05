@@ -5,6 +5,7 @@ export type AdminProduct = {
   title: string;
   handle: string;
   status: string;
+  thumbnail?: string | null;
   metadata?: Record<string, unknown> | null;
   variants?: { prices?: { currency_code: string; amount: number }[] | null }[] | null;
 };
@@ -21,7 +22,15 @@ const isIngredient = (value: unknown): value is Ingredient => {
   return typeof row?.name === "string" && typeof row.amount === "string" && typeof row.rda === "string";
 };
 
-export function toRow(product: AdminProduct) {
+// Thumbnails are stored as paths such as /products/name.webp, which the storefront serves.
+// The admin is on another origin, so the storefront address is put in front of a path.
+export function imageUrl(thumbnail: string | null | undefined, storefront = "") {
+  if (!thumbnail) return "";
+  if (/^https?:\/\//.test(thumbnail)) return thumbnail;
+  return `${storefront.replace(/\/+$/, "")}${thumbnail.startsWith("/") ? "" : "/"}${thumbnail}`;
+}
+
+export function toRow(product: AdminProduct, storefront = "") {
   const data = product.metadata ?? {};
   const rupees = product.variants?.[0]?.prices?.find((price) => price.currency_code === "inr");
   return {
@@ -29,6 +38,7 @@ export function toRow(product: AdminProduct) {
     slug: product.handle,
     name: product.title,
     status: product.status,
+    image: imageUrl(product.thumbnail, storefront),
     position: number(data.position) ?? Number.MAX_SAFE_INTEGER,
     tagline: text(data.tagline),
     category: text(data.category),
