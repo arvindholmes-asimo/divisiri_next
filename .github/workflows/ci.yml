@@ -85,8 +85,8 @@ jobs:
         run: |
           export MEDUSA_BACKEND_URL=http://localhost:9000
           export MEDUSA_PUBLISHABLE_KEY="$(PGPASSWORD=local-dev-only psql -h 127.0.0.1 -p 5433 -U shop -d medusa -Atc "select token from api_key where title='Storefront'")"
-          (cd backend && npm run dev > medusa.log 2>&1) &
-          timeout 180 sh -c 'until curl -sf http://localhost:9000/health; do sleep 2; done' || { cat backend/medusa.log; exit 1; }
+          (cd backend && npm run dev > "$RUNNER_TEMP/medusa.log" 2>&1) &
+          timeout 180 sh -c 'until curl -sf http://localhost:9000/health; do sleep 2; done' || { cat "$RUNNER_TEMP/medusa.log"; exit 1; }
           # The storefront job's DATABASE_URL points at the Prisma database.
           DATABASE_URL=postgresql://shop:local-dev-only@127.0.0.1:5433/shop npm run test:integration
       - run: npm run build
