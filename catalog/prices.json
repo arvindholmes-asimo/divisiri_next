@@ -1,0 +1,26 @@
+{
+  "shippingFlatInr": null,
+  "products": {
+    "bonfortis-k2": { "mrp": 750, "price": 750 },
+    "charcoal-pro": { "mrp": 750, "price": 750 },
+    "cordyvital": { "mrp": 1499, "price": 1499 },
+    "dailyvit": { "mrp": 750, "price": 750 },
+    "green-good": { "mrp": 750, "price": 750 },
+    "healogen": { "mrp": 750, "price": 750 },
+    "herbagut": { "mrp": 750, "price": 750 },
+    "herbosome": { "mrp": 1499, "price": 1499 },
+    "menmaxx": { "mrp": 1499, "price": 1499 },
+    "momvit": { "mrp": 600, "price": 600 },
+    "omegasea": { "mrp": 1599, "price": 1599 },
+    "optimeal-maxx": { "mrp": 750, "price": 750 },
+    "optimeal-pro": { "mrp": 750, "price": 750 },
+    "orthoflex-pro": { "mrp": 750, "price": 750 },
+    "power-fresh-plus": { "mrp": 750, "price": 750 },
+    "primmune-pro": { "mrp": 750, "price": 750 },
+    "sadnil": { "mrp": 750, "price": 750 },
+    "shredd-360": { "mrp": 1999, "price": 1999 },
+    "sleep-support": { "mrp": 750, "price": 750 },
+    "stressnil": { "mrp": 999, "price": 999 },
+    "vita-dk7": { "mrp": 999, "price": 999 }
+  }
+}

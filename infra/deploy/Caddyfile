@@ -1,0 +1,16 @@
+# Shop: public address, HTTPS, and a password on every page while this is a test server.
+{$SITE_HOST} {
+	basic_auth {
+		{$SITE_USER} {$SITE_PASSWORD_HASH}
+	}
+	header X-Robots-Tag "noindex, nofollow"
+	encode gzip
+	reverse_proxy web:3000
+}
+
+# Medusa admin. Published on the server's loopback only (SSH tunnel). It needs HTTPS because
+# Medusa's production login cookie is not sent over plain HTTP. The certificate is Caddy's own.
+https://localhost:9443 {
+	tls internal
+	reverse_proxy medusa-server:9000
+}

@@ -1,0 +1,148 @@
+# Private TEST server. Not for selling: APP_ENV stays "test" and there are no payment keys,
+# so the site must stay behind its password. See docs/deploy.md.
+name: divisiri-shop-test # differs from the local database project, so volumes never mix
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+x-service: &service
+  restart: unless-stopped
+  logging: *logging
+
+x-medusa: &medusa
+  image: divisiri-shop-backend:${IMAGE_TAG:?set IMAGE_TAG}
+  pull_policy: never
+  logging: *logging
+
+x-medusa-env: &medusa-env
+  APP_ENV: test
+  DATABASE_URL: postgresql://shop:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/medusa?sslmode=disable
+  REDIS_URL: redis://redis:6379
+  MEDUSA_FF_CACHING: "true"
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+  COOKIE_SECRET: ${COOKIE_SECRET:?set COOKIE_SECRET}
+  STORE_CORS: https://${SITE_HOST:?set SITE_HOST}
+  ADMIN_CORS: https://localhost:9443
+  AUTH_CORS: https://localhost:9443
+
+x-medusa-health: &medusa-health
+  test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+  interval: 15s
+  timeout: 10s
+  retries: 5
+  start_period: 180s
+
+x-after-data: &after-data
+  postgres: { condition: service_healthy }
+  redis: { condition: service_healthy }
+
+services:
+  caddy:
+    <<: *service
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      # Admin: loopback only, reached through an SSH tunnel.
+      - "127.0.0.1:9443:9443"
+    environment:
+      SITE_HOST: ${SITE_HOST:?set SITE_HOST}
+      SITE_USER: ${SITE_USER:?set SITE_USER}
+      SITE_PASSWORD_HASH: ${SITE_PASSWORD_HASH:?set SITE_PASSWORD_HASH}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: 128m
+
+  web:
+    <<: *service
+    image: divisiri-shop-web:${IMAGE_TAG:?set IMAGE_TAG}
+    pull_policy: never
+    environment:
+      APP_ENV: test
+      APP_URL: https://${SITE_HOST:?set SITE_HOST}
+      MEDUSA_BACKEND_URL: http://medusa-server:9000
+      # Empty only before the first seed. The shop refuses to start without it.
+      MEDUSA_PUBLISHABLE_KEY: ${MEDUSA_PUBLISHABLE_KEY:-}
+    depends_on:
+      medusa-server: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+    mem_limit: 512m
+
+  medusa-server:
+    <<: [*medusa, *service]
+    environment:
+      <<: *medusa-env
+      WORKER_MODE: server
+    depends_on: *after-data
+    healthcheck: *medusa-health
+    mem_limit: 1024m
+
+  medusa-worker:
+    <<: [*medusa, *service]
+    environment:
+      <<: *medusa-env
+      WORKER_MODE: worker
+    depends_on: *after-data
+    healthcheck: *medusa-health
+    mem_limit: 768m
+
+  postgres:
+    <<: *service
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: medusa
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d medusa -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 768m
+
+  redis:
+    <<: *service
+    image: redis:7.4-alpine
+    # Queued jobs must survive a restart and must never be evicted.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 192m
+
+  # One-off jobs: docker compose run --rm migrate | seed
+  migrate:
+    <<: *medusa
+    profiles: [jobs]
+    command: ["node_modules/.bin/medusa", "db:migrate"]
+    environment: *medusa-env
+    depends_on: *after-data
+    mem_limit: 1024m
+
+  seed:
+    <<: *medusa
+    profiles: [jobs]
+    command: ["node_modules/.bin/medusa", "exec", "./src/scripts/seed-catalog.js"]
+    environment: *medusa-env
+    depends_on: *after-data
+    mem_limit: 1024m
+
+volumes:
+  db-data:
+  redis-data:
+  caddy-data:
+  caddy-config:

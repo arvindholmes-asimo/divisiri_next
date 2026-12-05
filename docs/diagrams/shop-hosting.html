@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DiviSiri Shop: proposed hosting</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f5f5;   /* white-smoke */
+      --color-ink:     #2d3142;   /* jet-black */
+      --color-muted:   #4f5d75;   /* blue-slate */
+      --color-accent:  #bf4520;   /* burnt-tangerine */
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    /* The SVG holds its readable width (min-width == the viewBox width, so the
+       type ramp is never silently scaled down). This wrapper lets a narrow
+       screen scroll the diagram instead of the whole page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    /* Paper has no scrollbar, so the local scroller would clip instead of
+       scroll. Let the diagram scale down to the sheet: smaller but whole
+       beats sharp but cut off. Must come after the svg rule above - a media
+       query adds no specificity, so a later plain rule would win. */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Deployment · Proposed, not yet live</p>
+    <h1>DiviSiri Shop: proposed hosting</h1>
+
+    <!-- Replace shop-hosting with a unique slug for this diagram before export. -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 656" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="shop-hosting-title shop-hosting-desc">
+        <title id="shop-hosting-title">DiviSiri Shop: proposed hosting</title>
+        <desc id="shop-hosting-desc">Proposed Docker Compose hosting on one KVM 1 server, where a reverse proxy sends traffic to the Next.js storefront and Medusa backend, which uses PostgreSQL, Redis and Razorpay.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+
+          <!-- OPTIONAL: dot-pattern background. Uncomment the <pattern> and the second <rect> below if you want the dotted paper look. -->
+          <!--
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r="0.9" fill="rgba(45,49,66,0.10)"/>
+          </pattern>
+          -->
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+        <!-- <rect width="100%" height="100%" fill="url(#dots)" opacity="0.55"/> -->
+
+        <rect x="16" y="24" width="224" height="552" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.20)" stroke-dasharray="4,4"/>
+        <rect x="28" y="16" width="132" height="16" fill="#f5f5f5"/>
+        <text x="32" y="28" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#5a6580" text-anchor="start" letter-spacing="1.2">PUBLIC INTERNET</text>
+        <rect x="272" y="24" width="672" height="552" rx="8" fill="rgba(45,49,66,0.02)" stroke="rgba(45,49,66,0.20)" stroke-dasharray="4,4"/>
+        <rect x="284" y="16" width="328" height="16" fill="#f5f5f5"/>
+        <text x="288" y="28" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#5a6580" text-anchor="start" letter-spacing="1.2">KVM 1 SERVER · DOCKER COMPOSE · PROPOSED</text>
+        <path d="M216,128 H320" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M216,312 H352 Q360,312 360,304 V216" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M496,128 H696" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M440,216 V280 Q440,288 448,288 H696" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M804,168 V256" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M696,336 H216" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <path d="M768,360 V432" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M840,360 V432" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="232" y="106" width="72" height="14" rx="2" fill="#f5f5f5"/>
+        <text x="268" y="117" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#2e5aa8" text-anchor="middle" >HTTPS:443</text>
+        <rect x="236" y="290" width="88" height="14" rx="2" fill="#f5f5f5"/>
+        <text x="280" y="301" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#2e5aa8" text-anchor="middle" >WEBHOOK:443</text>
+        <rect x="560" y="106" width="72" height="14" rx="2" fill="#f5f5f5"/>
+        <text x="596" y="117" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="middle" >HTTP:3000</text>
+        <rect x="532" y="266" width="72" height="14" rx="2" fill="#f5f5f5"/>
+        <text x="568" y="277" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="middle" >HTTP:9000</text>
+        <rect x="812" y="205" width="72" height="14" rx="2" fill="#f5f5f5"/>
+        <text x="848" y="216" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="middle" >HTTP:9000</text>
+        <rect x="532" y="344" width="72" height="14" rx="2" fill="#f5f5f5"/>
+        <text x="568" y="355" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#2e5aa8" text-anchor="middle" >HTTPS:443</text>
+        <rect x="696" y="389" width="64" height="14" rx="2" fill="#f5f5f5"/>
+        <text x="728" y="400" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="middle" >TCP:5432</text>
+        <rect x="848" y="389" width="64" height="14" rx="2" fill="#f5f5f5"/>
+        <text x="880" y="400" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="middle" >TCP:6379</text>
+        <rect x="40" y="96" width="176" height="88" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="96" width="176" height="88" rx="6" fill="rgba(45,49,66,0.03)" stroke="#4f5d75"/>
+        <rect x="48" y="104" width="56" height="16" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8"/>
+        <text x="76.0" y="116" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="middle" >CLIENT</text>
+        <text x="128.0" y="136" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142" text-anchor="middle" >Shopper + admin</text>
+        <text x="128.0" y="152" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#5a6580" text-anchor="middle" >web browser</text>
+        <rect x="40" y="288" width="176" height="88" rx="6" fill="#f5f5f5"/>
+        <rect x="40" y="288" width="176" height="88" rx="6" fill="rgba(45,49,66,0.03)" stroke="#4f5d75"/>
+        <rect x="48" y="296" width="68" height="16" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8"/>
+        <text x="82.0" y="308" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="middle" >EXTERNAL</text>
+        <text x="128.0" y="328" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142" text-anchor="middle" >Razorpay</text>
+        <text x="128.0" y="344" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#5a6580" text-anchor="middle" >payments API</text>
+        <rect x="320" y="96" width="176" height="120" rx="6" fill="#f5f5f5"/>
+        <rect x="320" y="96" width="176" height="120" rx="6" fill="#ffffff" stroke="#2d3142"/>
+        <rect x="328" y="104" width="76" height="16" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8"/>
+        <text x="366.0" y="116" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="middle" >CONTAINER</text>
+        <text x="408.0" y="136" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142" text-anchor="middle" >Reverse proxy</text>
+        <text x="408.0" y="152" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#5a6580" text-anchor="middle" >TLS certificates</text>
+        <rect x="332" y="176" width="152" height="24" rx="4" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="0.8"/>
+        <text x="340" y="192" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" fill="#2d3142" text-anchor="start" >caddy</text>
+        <text x="476" y="192" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#5a6580" text-anchor="end" >2 (TBD)</text>
+        <rect x="696" y="64" width="216" height="104" rx="6" fill="#f5f5f5"/>
+        <rect x="696" y="64" width="216" height="104" rx="6" fill="#ffffff" stroke="#2d3142"/>
+        <rect x="704" y="72" width="76" height="16" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8"/>
+        <text x="742.0" y="84" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="middle" >CONTAINER</text>
+        <text x="804.0" y="104" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142" text-anchor="middle" >Storefront</text>
+        <rect x="708" y="128" width="192" height="24" rx="4" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="0.8"/>
+        <text x="716" y="144" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" fill="#2d3142" text-anchor="start" >next</text>
+        <text x="892" y="144" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#5a6580" text-anchor="end" >16.4.6</text>
+        <rect x="696" y="256" width="216" height="104" rx="6" fill="#f5f5f5"/>
+        <rect x="696" y="256" width="216" height="104" rx="6" fill="#ffffff" stroke="#2d3142"/>
+        <rect x="704" y="264" width="76" height="16" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8"/>
+        <text x="742.0" y="276" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="middle" >CONTAINER</text>
+        <text x="804.0" y="296" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142" text-anchor="middle" >Commerce backend</text>
+        <rect x="708" y="320" width="192" height="24" rx="4" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="0.8"/>
+        <text x="716" y="336" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" fill="#2d3142" text-anchor="start" >medusa</text>
+        <text x="892" y="336" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#5a6580" text-anchor="end" >2.23.1</text>
+        <rect x="696" y="432" width="216" height="128" rx="6" fill="#f5f5f5"/>
+        <rect x="696" y="432" width="216" height="128" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520"/>
+        <rect x="704" y="440" width="96" height="16" rx="2" fill="none" stroke="#bf4520" stroke-width="0.8"/>
+        <text x="752.0" y="452" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#bf4520" text-anchor="middle" >2 CONTAINERS</text>
+        <text x="804.0" y="472" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142" text-anchor="middle" >Data services</text>
+        <rect x="708" y="488" width="192" height="24" rx="4" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="0.8"/>
+        <text x="716" y="504" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" fill="#2d3142" text-anchor="start" >postgres</text>
+        <text x="892" y="504" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#5a6580" text-anchor="end" >18-alpine</text>
+        <rect x="708" y="520" width="192" height="24" rx="4" fill="rgba(45,49,66,0.05)" stroke="#4f5d75" stroke-width="0.8"/>
+        <text x="716" y="536" font-family="'Geist', system-ui, sans-serif" font-size="12" font-weight="400" fill="#2d3142" text-anchor="start" >redis</text>
+        <text x="892" y="536" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#5a6580" text-anchor="end" >version TBD</text>
+        <text x="296" y="520" font-family="'Instrument Serif', serif" font-size="14" font-weight="400" fill="#4f5d75" text-anchor="start" font-style="italic">Only the proxy takes inbound public traffic.</text>
+        <text x="296" y="544" font-family="'Instrument Serif', serif" font-size="14" font-weight="400" fill="#bf4520" text-anchor="start" font-style="italic">One server, one database copy: back it up off the server.</text>
+        <line x1="16" y1="600" x2="944" y2="600" stroke="rgba(45,49,66,0.12)"/>
+        <text x="16" y="628" font-family="'Geist Mono', ui-monospace, monospace" font-size="11" font-weight="400" fill="#5a6580" text-anchor="start" letter-spacing="1.4">LEGEND</text>
+        <line x1="96" y1="625" x2="128" y2="625" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <text x="140" y="628" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="start" >Crosses the server boundary</text>
+        <line x1="344" y1="625" x2="376" y2="625" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="388" y="628" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="start" >Stays on the server</text>
+        <rect x="544" y="618" width="20" height="14" rx="3" fill="rgba(191,69,32,0.08)" stroke="#bf4520"/>
+        <text x="576" y="628" font-family="'Geist', system-ui, sans-serif" font-size="11" font-weight="400" fill="#4f5d75" text-anchor="start" >Stored data at risk if the server fails</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

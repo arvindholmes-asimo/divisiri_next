@@ -1,11 +1,7 @@
+/* Hallmark · shape: kept · genre: editorial · theme: brand · redesign: restyle
+ * paper: oklch(98.6% 0.006 250) · accent: oklch(46.9% 0.193 260) · display: Rethink Sans · body: Hanken Grotesk · hero: kept · nav: kept · footer: kept · signature: kept
+ * axes: light/grotesk-sans/chromatic-blue · posture: Restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H4 E4 S3 R4 V3 · weakest: S, the orange left the headline and the hero wash; it now shows only in selection and caret, since orange text on paper fails 4.5:1 */
 @import "tailwindcss";
-
-@theme {
-  --color-brand: #0350c4;
-  --color-accent: #e07b12;
-}
-
-@theme inline {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-}
+@import "./tokens.css";
+@import "./base.css" layer(base);
