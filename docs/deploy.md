@@ -89,6 +89,37 @@ done
 ```
 `createdb` fails if `restore_check` already exists; use another name.
 
+## Automatic updates (merge to main)
+Once the server has been set up by hand (steps 1 to 4), every merge to `main` updates it by
+itself, after CI passes: `.github/workflows/deploy.yml` builds the images, uploads them,
+takes a backup, runs the migration and the catalogue seed, and restarts the shop. If the new
+version does not become healthy it puts the previous `IMAGE_TAG` back. The site stays behind
+its password with ordering closed. Nothing is deployed from pull requests or other branches.
+
+Because the seed runs on every update, **the catalogue files in the repo are the source of
+truth**: names, products and prices edited by hand in the Medusa admin are overwritten.
+
+One-time setup, on your computer:
+```bash
+ssh-keygen -t ed25519 -f ~/divisiri-deploy -N '' -C divisiri-deploy   # no passphrase: CI cannot type one
+ssh-copy-id -i ~/divisiri-deploy.pub <user>@<server>                  # lets this key log in
+ssh-keyscan -t ed25519 <server-ip-or-hostname>                        # prints the server's identity line
+```
+Then in GitHub: repository, Settings, Secrets and variables, Actions, New repository secret:
+
+| Secret | Value |
+|---|---|
+| `DEPLOY_HOST` | server IP or hostname |
+| `DEPLOY_USER` | the server login used above |
+| `DEPLOY_SSH_KEY` | the whole contents of `~/divisiri-deploy` (the private key) |
+| `DEPLOY_KNOWN_HOSTS` | the line printed by `ssh-keyscan` |
+
+Delete `~/divisiri-deploy` from your computer afterwards if you do not need it. Until all four
+secrets exist the workflow skips itself with a warning. To pause automatic updates, delete
+one of them. Progress and errors are on the repository's Actions tab, under "Deploy".
+
+A failed update that rolled back does not undo database migrations; see the next section.
+
 ## Update and roll back
 Build the new folder, upload it and load its images as in step 3, without copying any files yet.
 The shop is offline for part of this update, which leaves more memory for the migration.

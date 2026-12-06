@@ -1,0 +1,122 @@
+# Updates the Hostinger test server after a merge to main, once CI has passed.
+# The server stays password-protected with ordering closed (APP_ENV=test): this changes
+# what is on it, not who can see it. Steps follow docs/deploy.md ("Update and roll back").
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One update at a time. A newer merge waits instead of cutting an update short.
+concurrency:
+  group: deploy-test-server
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Only after a push to main whose CI passed, never after a pull request.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+    steps:
+      - name: Check the server details are set
+        id: ready
+        run: |
+          if [ -z "$DEPLOY_HOST" ] || [ -z "$DEPLOY_USER" ] || [ -z "$DEPLOY_SSH_KEY" ] || [ -z "$DEPLOY_KNOWN_HOSTS" ]; then
+            echo "::warning::Deploy skipped: set DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS in the repository's Actions secrets (see docs/deploy.md)."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.ready.outputs.go == 'true'
+        with:
+          # Exactly the commit that passed CI, even if main has moved on since.
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Build the images
+        if: steps.ready.outputs.go == 'true'
+        env:
+          # This is a private test server, which the build script allows.
+          ALLOW_LEGAL_PLACEHOLDERS: "1"
+        run: |
+          sh scripts/build-images.sh | tee "$RUNNER_TEMP/build.log"
+          tag="$(sed -n 's/^IMAGE_TAG=//p' "$RUNNER_TEMP/build.log")"
+          case "$tag" in (*[!A-Za-z0-9._-]*|"") echo "Unexpected image tag" >&2; exit 1;; esac
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      - name: Connect to the server
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          # The server's identity is pinned, so a lookalike server cannot receive the upload.
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONF
+          Host shop-server
+            HostName $DEPLOY_HOST
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 30
+          CONF
+          ssh shop-server 'echo connected'
+
+      - name: Upload
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          scp -r "dist/divisiri-shop-$TAG" "shop-server:"
+
+      - name: Update the server
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          ssh shop-server "sh -s -- '$TAG'" <<'REMOTE'
+          set -eu
+          TAG="$1"
+          NEW="$HOME/divisiri-shop-$TAG"
+          cd "$NEW"
+          sha256sum -c images.tar.gz.sha256
+          gunzip -c images.tar.gz | docker load
+
+          cd "$HOME/shop"
+          OLD_TAG="$(sed -n 's/^IMAGE_TAG=//p' .env)"
+          # Backup first. If it cannot be made, nothing has changed yet.
+          sh backup.sh
+
+          cp compose.yml "compose.yml.prev" && cp Caddyfile "Caddyfile.prev"
+          cp "$NEW/compose.yml" "$NEW/Caddyfile" "$NEW/backup.sh" .
+          sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$TAG/" .env
+
+          rollback() {
+            echo "Update failed. Going back to $OLD_TAG." >&2
+            cp compose.yml.prev compose.yml && cp Caddyfile.prev Caddyfile
+            sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=$OLD_TAG/" .env
+            docker compose up -d --wait || true
+            docker compose restart caddy || true
+            exit 1
+          }
+
+          docker compose stop web medusa-server medusa-worker
+          docker compose run --rm migrate || rollback
+          # Loads catalogue edits (names, products, prices). Safe to repeat.
+          docker compose run --rm seed || rollback
+          docker compose up -d --wait || rollback
+          docker compose restart caddy
+          docker compose ps
+
+          # Keeps the two newest uploaded builds, so the disk does not fill up.
+          ls -dt "$HOME"/divisiri-shop-2* 2>/dev/null | tail -n +3 | xargs -r rm -rf
+          REMOTE

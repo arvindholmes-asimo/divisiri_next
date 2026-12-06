@@ -4,7 +4,8 @@
 // The cart is always the one named by the caller's own cookie.
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { medusa } from "@/lib/medusa";
+import { MedusaRequestError, medusa } from "@/lib/medusa";
+import { readToken } from "@/modules/account/session";
 import { getProduct } from "@/modules/catalog/queries";
 import { getRegionId } from "@/modules/catalog/region";
 import {
@@ -84,6 +85,14 @@ export async function saveDetails(_previous: DetailsState, formData: FormData): 
       method: "POST",
       body: { email, shipping_address: full, billing_address: full },
     });
+    // A signed-in shopper's order must belong to their account, or it never shows under "Your orders".
+    const token = await readToken();
+    if (token) {
+      await medusa(`/store/carts/${cart.id}/customer`, { method: "POST", token, body: {} }).catch((error: unknown) => {
+        // An expired sign-in must not stop a guest-style checkout.
+        if (!(error instanceof MedusaRequestError && [401, 403].includes(error.status))) throw error;
+      });
+    }
     const [option] = await listShippingOptions(cart.id);
     if (!option) {
       deliverable = false;

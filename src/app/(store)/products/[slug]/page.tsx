@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TrackEvent } from "@/components/analytics/track-event";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import { Price } from "@/components/store/product-card";
 import { formatPaise } from "@/lib/money";
@@ -42,6 +43,13 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">
+      {product.pricePaise !== null && (
+        <TrackEvent
+          event="view_item"
+          value={product.pricePaise / 100}
+          items={[{ item_id: product.slug, item_name: product.name, price: product.pricePaise / 100, quantity: 1 }]}
+        />
+      )}
       <Link href="/shop" className="text-sm font-semibold text-accent underline-offset-4 hover:underline">
         All products
       </Link>

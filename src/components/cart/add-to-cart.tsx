@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { pushEcommerce } from "@/lib/analytics";
 import { primaryButton } from "@/components/checkout/styles";
 import { MAX_QUANTITY, isPendingLine } from "@/modules/checkout/cart-state";
 import { useCart } from "./cart-provider";
@@ -60,6 +61,11 @@ export function AddToCart({ slug, name, pricePaise, variantId, compact = false, 
             if (!forSale || busy) return;
             if (document.activeElement === addButton.current) focusNext.current = "stepper";
             add({ slug, name, unitPrice: pricePaise / 100 });
+            pushEcommerce("add_to_cart", {
+              currency: "INR",
+              value: pricePaise / 100,
+              items: [{ item_id: slug, item_name: name, price: pricePaise / 100, quantity: 1 }],
+            });
           }}
         >
           <button
