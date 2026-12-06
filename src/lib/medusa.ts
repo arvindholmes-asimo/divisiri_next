@@ -8,12 +8,13 @@ export class MedusaRequestError extends Error {
 }
 
 // All calls to the store API go through here. The browser never calls the backend itself.
-export async function medusa<T>(path: string, init: { method?: "GET" | "POST" | "DELETE"; body?: unknown } = {}) {
+export async function medusa<T>(path: string, init: { method?: "GET" | "POST" | "DELETE"; body?: unknown; token?: string } = {}) {
   const env = getEnv();
   const response = await fetch(new URL(path, env.MEDUSA_BACKEND_URL), {
     method: init.method ?? "GET",
     headers: {
       "x-publishable-api-key": env.MEDUSA_PUBLISHABLE_KEY,
+      ...(init.token ? { authorization: `Bearer ${init.token}` } : {}),
       ...(init.body === undefined ? {} : { "content-type": "application/json" }),
     },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),

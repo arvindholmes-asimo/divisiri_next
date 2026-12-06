@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
+import { AccountLink } from "@/components/account/account-link";
 import { CartLink } from "@/components/cart/cart-link";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { business } from "@/lib/business";
@@ -72,7 +73,10 @@ export default async function StoreLayout({ children }: Readonly<{ children: Rea
                 </Link>
               ))}
             </nav>
-            <CartLink />
+            <div className="ml-auto flex items-center gap-2">
+              <AccountLink />
+              <CartLink />
+            </div>
           </div>
         </header>
         <div className="flex-1">{children}</div>

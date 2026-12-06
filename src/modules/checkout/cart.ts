@@ -40,7 +40,8 @@ export type Order = {
   display_id: number;
   email: string;
   total: number;
-  items: { id: string; product_title: string; quantity: number; total: number }[];
+  shipping_total?: number;
+  items: { id: string; product_title: string; product_handle?: string; unit_price?: number; quantity: number; total: number }[];
 };
 
 async function readCookie(name: string) {
@@ -105,6 +106,6 @@ export async function rememberOrder(orderId: string) {
 export async function getPlacedOrder(): Promise<Order | null> {
   const id = await readCookie(ORDER_COOKIE);
   if (!id) return null;
-  const { order } = await medusa<{ order: Order }>(`/store/orders/${id}?fields=+items.total`);
+  const { order } = await medusa<{ order: Order }>(`/store/orders/${id}?fields=+items.total,+items.product_handle,+shipping_total`);
   return order;
 }
